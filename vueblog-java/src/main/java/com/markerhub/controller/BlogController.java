@@ -7,7 +7,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.markerhub.common.lang.Result;
 import com.markerhub.entity.Blog;
+import com.markerhub.entity.BlogFavorite;
 import com.markerhub.service.BlogService;
+import com.markerhub.service.BlogFavoriteService;
 import com.markerhub.util.ShiroUtil;
 import org.apache.shiro.authz.annotation.RequiresAuthentication;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -31,11 +35,23 @@ public class BlogController {
     @Autowired
     BlogService blogService;
 
+    @Autowired
+    BlogFavoriteService blogFavoriteService;
+
     @GetMapping("/blogs")
     public Result list(@RequestParam(defaultValue = "1") Integer currentPage) {
 
         Page page = new Page(currentPage, 5);
-        IPage pageData = blogService.page(page, new QueryWrapper<Blog>().orderByDesc("created"));
+        IPage pageData;
+        
+        // 如果用户已登录，获取包含收藏信息的博客列表
+        if (ShiroUtil.getProfile() != null) {
+            Long userId = ShiroUtil.getProfile().getId();
+            pageData = blogService.getBlogsWithFavoriteInfo(page, userId);
+        } else {
+            // 未登录用户只获取普通博客列表
+            pageData = blogService.page(page, new QueryWrapper<Blog>().orderByDesc("created"));
+        }
 
         return Result.succ(pageData);
     }

@@ -2,4 +2,33 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.markerhub.mapper.BlogMapper">
 
+    <resultMap id="blogDtoMap" type="com.markerhub.common.dto.BlogDto">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="content" column="content"/>
+        <result property="created" column="created"/>
+        <result property="status" column="status"/>
+        <result property="isFavorite" column="is_favorite"/>
+        <result property="isTop" column="is_top"/>
+        <result property="topTime" column="top_time"/>
+    </resultMap>
+
+    <select id="selectBlogsWithFavoriteInfo" resultMap="blogDtoMap">
+        SELECT 
+            b.*,
+            CASE WHEN bf.id IS NOT NULL THEN 1 ELSE 0 END as is_favorite,
+            COALESCE(bf.is_top, 0) as is_top,
+            bf.top_time as top_time
+        FROM m_blog b
+        LEFT JOIN m_blog_favorite bf ON b.id = bf.blog_id AND bf.user_id = #{userId}
+        ORDER BY bf.is_top DESC, bf.top_time DESC, b.created DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countBlogsWithFavoriteInfo" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM m_blog
+    </select>
+
 </mapper>

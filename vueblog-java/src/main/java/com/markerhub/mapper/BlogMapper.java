@@ -1,7 +1,11 @@
 package com.markerhub.mapper;
 
-import com.markerhub.entity.Blog;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.markerhub.common.dto.BlogDto;
+import com.markerhub.entity.Blog;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +16,9 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  * @since 2020-05-25
  */
 public interface BlogMapper extends BaseMapper<Blog> {
+
+    List<BlogDto> selectBlogsWithFavoriteInfo(@Param("userId") Long userId, @Param("offset") Integer offset, @Param("limit") Integer limit);
+
+    Integer countBlogsWithFavoriteInfo(@Param("userId") Long userId);
 
 }

@@ -61,3 +61,19 @@ CREATE TABLE `m_user` (
 -- Records of m_user
 -- ----------------------------
 INSERT INTO `m_user` VALUES ('1', 'markerhub', 'https://image-1300566513.cos.ap-guangzhou.myqcloud.com/upload/images/5a9f48118166308daba8b6da7e466aab.jpg', null, '96e79218965eb72c92a549dd5a330112', '0', '2020-04-20 10:44:01', null);
+
+-- ----------------------------
+-- Table structure for m_blog_favorite
+-- ----------------------------
+DROP TABLE IF EXISTS `m_blog_favorite`;
+CREATE TABLE `m_blog_favorite` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `blog_id` bigint(20) NOT NULL,
+  `is_top` tinyint(1) DEFAULT '0',
+  `created` datetime DEFAULT NULL,
+  `top_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_user_blog` (`user_id`,`blog_id`),
+  KEY `idx_user_top` (`user_id`,`is_top`,`top_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
